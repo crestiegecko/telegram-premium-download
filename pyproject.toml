@@ -1,0 +1,92 @@
+[project]
+name = "telegram-premium-download"
+version = "0.4.0"
+description = "High-speed Python Telegram Premium media downloader (99–101 MB/s custom media_only MTProto + TDLib C++ + SQLite batch queue)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+keywords = [
+    "telegram",
+    "telegram-premium",
+    "mtproto",
+    "tdlib",
+    "downloader",
+    "cli",
+    "asyncio",
+    "kurigram",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+    "Topic :: Internet",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "kuricrypt>=0.1.2",
+    "kurigram>=2.2.28",
+    "pydantic-settings>=2.16.4",
+    "rich>=15.0.0",
+    "segno>=1.6.6",
+    "tdjson>=1.8.71.post1",
+    "typer>=0.29.3",
+    "uvloop>=0.23.0; sys_platform != 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/crestiegecko/telegram-premium-download"
+Repository = "https://github.com/crestiegecko/telegram-premium-download"
+Issues = "https://github.com/crestiegecko/telegram-premium-download/issues"
+
+[project.scripts]
+tgdl = "telegram_premium_download:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-asyncio>=1.0",
+    "ruff>=0.11.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/telegram_premium_download"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/examples",
+    "/scripts/benchmark_local.py",
+    "/docs/BENCHMARKS.md",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+    "/.env.example",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008"]
