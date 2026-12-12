@@ -4,6 +4,8 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+> **Transparency note:** This project was built with the assistance of AI (architecture, protocol debugging, implementation, benchmarks, and documentation), then tested and verified live against a real Telegram Premium account on both Wi-Fi 6 and 1 Gbps wired Ethernet.
+
 High-speed Python Telegram Premium media downloader engineered to break past the 2–5 MB/s ceiling of typical third-party clients and sustain **92–101 MB/s (~808 Mbps, 91% of 1 Gbps Ethernet) with 0 resets, 0 retries, and 0 `FLOOD_WAIT`s** on Telegram Premium accounts.
 
 ---
