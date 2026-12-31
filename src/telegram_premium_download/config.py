@@ -50,8 +50,12 @@ def parse_size_bytes(raw: str) -> int:
     return int(amount * mult)
 
 
-def parse_date_timestamp(raw: str) -> float:
-    """Parse an ISO-8601 date/datetime string (e.g. ``'2026-01-01'``) to a UTC Unix timestamp."""
+def parse_date_timestamp(raw: str, *, end_of_day: bool = False) -> float:
+    """Parse an ISO-8601 date/datetime string (e.g. ``'2026-01-01'``) to a UTC Unix timestamp.
+
+    With ``end_of_day=True`` a bare date means its last moment, so an upper bound such as
+    ``MediaFilter.before`` includes the whole day. Values with a time are unaffected.
+    """
     text = raw.strip()
     if text.endswith("Z"):
         text = text[:-1] + "+00:00"
@@ -61,6 +65,8 @@ def parse_date_timestamp(raw: str) -> float:
         raise ValueError(
             f"Invalid date {raw!r}. Expected ISO format like '2026-01-15' or '2026-01-15T12:00:00'."
         ) from exc
+    if end_of_day and "T" not in text.upper() and " " not in text:
+        dt = datetime.datetime.combine(dt, datetime.time.max)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=datetime.UTC)
     return dt.timestamp()

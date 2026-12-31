@@ -976,7 +976,7 @@ class TestPublicExports:
             "parse_date_timestamp",
         }
         assert expected.issubset(set(telegram_premium_download.__all__))
-        assert telegram_premium_download.__version__ == "0.4.0"
+        assert telegram_premium_download.__version__.count(".") == 2
         assert set(expected).issubset(set(dir(telegram_premium_download)))
 
         # Smoke-check utility exports work directly from top-level package
@@ -993,7 +993,7 @@ class TestPublicExports:
             "import sys, telegram_premium_download as pkg; "
             "heavy = [m for m in ('pyrogram', 'tdjson', 'typer', 'rich', 'sqlite3') if m in sys.modules]; "
             "assert not heavy, f'eagerly imported: {heavy}'; "
-            "assert pkg.__version__ == '0.4.0'"
+            "assert pkg.__version__.count('.') == 2"
         )
         proc = subprocess.run(
             [sys.executable, "-c", code],

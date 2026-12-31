@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Literal, overload
 
 from . import backends
+from .backends.destinations import DestinationClaims
 from .batch import (
     BatchDownloader,
     BatchProgressCallback,
@@ -204,6 +205,13 @@ class TelegramDownloader:
         self._fallback_started: bool = False
         self._fallback_lock: asyncio.Lock | None = None
         self._started: bool = False
+        self._claims = DestinationClaims()
+
+    def _create_backend(self, name: BackendName) -> DownloaderBackend:
+        """Create a backend that shares this session's output-path claims with its failover peer."""
+        backend = backends.create_backend(name, self.settings)
+        backend.destination_claims = self._claims
+        return backend
 
     @property
     def is_started(self) -> bool:
@@ -225,7 +233,7 @@ class TelegramDownloader:
             self.settings,
             mtproto_tuned=self._mtproto_tuned,
         )
-        primary = backends.create_backend(self._plan[0], self.settings)
+        primary = self._create_backend(self._plan[0])
         try:
             await primary.start()
         except Exception as exc:
@@ -244,7 +252,7 @@ class TelegramDownloader:
                     exc,
                     self._plan[1],
                 )
-                secondary = backends.create_backend(self._plan[1], self.settings)
+                secondary = self._create_backend(self._plan[1])
                 await secondary.start()
                 self._primary = secondary
                 self._plan = [self._plan[1]]
@@ -307,7 +315,7 @@ class TelegramDownloader:
             if self._fallback is not None and self._fallback_started:
                 return self._fallback
             if self._fallback is None:
-                self._fallback = backends.create_backend(self._plan[1], self.settings)
+                self._fallback = self._create_backend(self._plan[1])
             await self._fallback.start()
             self._fallback_started = True
             return self._fallback
@@ -622,7 +630,7 @@ class TelegramDownloader:
                 await self._fallback.close()
                 self._fallback = None
                 self._fallback_started = False
-            fb_for_batch = backends.create_backend(self._plan[1], self.settings)
+            fb_for_batch = self._create_backend(self._plan[1])
 
         source_desc = ", ".join(f"{c}/{t}" if t is not None else str(c) for c, t in scan_pairs)
 

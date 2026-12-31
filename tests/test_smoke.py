@@ -11,6 +11,6 @@ def test_version_is_defined() -> None:
 
 
 def test_main_prints_version(capsys) -> None:
-    telegram_premium_download.main()
+    telegram_premium_download.main([])
     captured = capsys.readouterr()
     assert telegram_premium_download.__version__ in captured.out

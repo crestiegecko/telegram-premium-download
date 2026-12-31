@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from .models import (
     AccountStatus,
@@ -14,6 +14,9 @@ from .models import (
     MediaItem,
     ProgressEvent,
 )
+
+if TYPE_CHECKING:
+    from .backends.destinations import DestinationClaims
 
 ProgressCallback = Callable[[ProgressEvent], None]
 AuthPromptCallback = Callable[[str], str]
@@ -146,6 +149,7 @@ class DownloaderBackend(Protocol):
     """Unified async interface implemented by both TDLib and custom MTProto engines."""
 
     name: str
+    destination_claims: DestinationClaims
 
     async def start(self) -> None:
         """Start the underlying client / runtime."""
