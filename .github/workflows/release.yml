@@ -1,0 +1,52 @@
+name: Release
+
+# Publishing a GitHub release uploads that version to PyPI through trusted publishing,
+# so no API token is stored anywhere.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Test
+        run: |
+          uv sync --group dev
+          uv run pytest
+      - name: Check that the tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(uv run python -c "import telegram_premium_download as t; print(t.__version__)")
+          test "$TAG" = "v$version" || { echo "Tag $TAG does not match version $version"; exit 1; }
+      - name: Build
+        run: |
+          uv build
+          uvx twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/telegram-premium-download/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

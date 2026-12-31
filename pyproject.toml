@@ -1,7 +1,7 @@
 [project]
 name = "telegram-premium-download"
-version = "0.4.0"
-description = "High-speed Python Telegram Premium media downloader (99–101 MB/s custom media_only MTProto + TDLib C++ + SQLite batch queue)"
+dynamic = ["version"]
+description = "Fast Telegram Premium downloads from the command line or Python"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -28,6 +28,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Communications :: Chat",
     "Topic :: Internet",
     "Topic :: Utilities",
@@ -44,12 +45,14 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/crestiegecko/telegram-premium-download"
 Repository = "https://github.com/crestiegecko/telegram-premium-download"
+Documentation = "https://github.com/crestiegecko/telegram-premium-download/blob/main/docs/USAGE.md"
+Changelog = "https://github.com/crestiegecko/telegram-premium-download/blob/main/CHANGELOG.md"
 Issues = "https://github.com/crestiegecko/telegram-premium-download/issues"
 
 [project.scripts]
 tgdl = "telegram_premium_download:main"
+telegram-premium-download = "telegram_premium_download:main"
 
 [dependency-groups]
 dev = [
@@ -62,6 +65,9 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.version]
+path = "src/telegram_premium_download/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/telegram_premium_download"]
 
@@ -71,12 +77,14 @@ include = [
     "/tests",
     "/examples",
     "/scripts/benchmark_local.py",
-    "/docs/BENCHMARKS.md",
+    "/docs",
     "/README.md",
+    "/CHANGELOG.md",
     "/LICENSE",
     "/pyproject.toml",
     "/.env.example",
 ]
+exclude = ["/docs/assets"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
