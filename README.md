@@ -50,10 +50,8 @@ TG_API_HASH=your_api_hash
 **3. Sign in** by scanning a QR code for each engine with Telegram on your phone:
 
 ```bash
-tgdl auth --backend both --qr
+tgdl auth --qr
 ```
-
-Keep `--backend both`. Without it you only sign in to TDLib, the slower engine.
 
 **4. Download**
 
