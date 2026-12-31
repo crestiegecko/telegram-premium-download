@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .. import __version__
 from ..config import Settings
 from ..models import (
     AccountStatus,
@@ -797,7 +798,7 @@ class TdlibBackend:
                 "system_language_code": "en",
                 "device_model": "MacBook Apple Silicon",
                 "system_version": platform.platform(),
-                "application_version": "0.4.0",
+                "application_version": __version__,
             }
         )
 

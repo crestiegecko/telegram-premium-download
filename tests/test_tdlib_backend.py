@@ -16,6 +16,7 @@ from typing import Any
 import pytest
 
 import telegram_premium_download.backends.tdlib_backend as tdlib_mod
+from telegram_premium_download import __version__
 from telegram_premium_download.backends.tdlib_backend import (
     TdlibBackend,
     TdlibError,
@@ -226,7 +227,7 @@ async def test_authorize_phone_code_2fa_free_account(tmp_path: Path) -> None:
             assert req["use_message_database"] is True
             assert req["system_language_code"] == "en"
             assert req["device_model"] == "MacBook Apple Silicon"
-            assert req["application_version"] == "0.4.0"
+            assert req["application_version"] == __version__
             _reply(td, cid, req, {"@type": "ok"})
             _auth_update(td, cid, {"@type": "authorizationStateWaitPhoneNumber"})
         elif t == "setAuthenticationPhoneNumber":
