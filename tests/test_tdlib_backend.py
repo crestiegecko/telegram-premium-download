@@ -1332,7 +1332,8 @@ async def test_download_finalize_seconds_separated_from_network_elapsed(
     async with TdlibBackend(settings, tdjson_module=fake_td) as backend:
         res = await backend.download(parse_target("https://t.me/testchan/12"), tmp_path / "out")
 
-    assert res.finalize_seconds >= 0.14
+    # The patched finalize step sleeps for longer than this; Windows timers tick every ~16 ms.
+    assert res.finalize_seconds >= 0.1
     assert res.elapsed_seconds < 0.14
     expected_method = "clonefile" if sys.platform == "darwin" else "hardlink"
     assert res.extra["finalize_method"] == expected_method
