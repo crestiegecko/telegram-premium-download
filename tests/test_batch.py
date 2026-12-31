@@ -28,7 +28,7 @@ from telegram_premium_download.progress import (
     render_batch_run_report,
 )
 
-runner = CliRunner()
+runner = CliRunner(env={"COLUMNS": "120"})
 
 
 class _FakeBatchBackend:
