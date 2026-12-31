@@ -67,6 +67,7 @@ from ..models import (
     ProgressEvent,
 )
 from ..protocol import AuthPromptCallback, ProgressCallback, QrCodeCallback
+from .destinations import DestinationClaims
 from .mtproto_pool import (
     AdaptiveWindowController,
     AimdConfig,
@@ -1945,6 +1946,7 @@ class MtprotoBackend:
         self._authorized: bool = False
         self._cached_is_premium: bool | None = None
         self._dialogs_warmed: bool = False
+        self.destination_claims = DestinationClaims()
 
     def _build_client(self) -> Client:
         api_id, api_hash = self.settings.require_credentials()
@@ -2556,7 +2558,10 @@ class MtprotoBackend:
         safe_name = ntpath.basename(filename) if filename else descriptor.file_name
         if not safe_name or safe_name in (".", ".."):
             safe_name = descriptor.file_name
-        dest_path = Path(output_dir) / safe_name
+        dest_path = self.destination_claims.claim(
+            Path(output_dir), safe_name, target, explicit_name=bool(filename)
+        )
+        safe_name = dest_path.name
 
         # no_cache=True (used by benchmarks) always disables resume for clean measurement.
         effective_resume = (

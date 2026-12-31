@@ -37,6 +37,7 @@ from ..protocol import (
     ProgressCallback,
     QrCodeCallback,
 )
+from .destinations import DestinationClaims
 
 logger = logging.getLogger(__name__)
 
@@ -483,6 +484,7 @@ class TdlibBackend:
     ) -> None:
         self.settings = settings
         self._td = tdjson_module
+        self.destination_claims = DestinationClaims()
 
         self._loop: asyncio.AbstractEventLoop | None = None
         self._client_id: int | None = None
@@ -1637,7 +1639,13 @@ class TdlibBackend:
         file_obj = media.file
         file_id = int(file_obj["id"])
         expected_total = media.file_size
-        resolved_filename = _sanitize_filename(filename or media.file_name)
+        out_dir = Path(output_dir)
+        resolved_filename = self.destination_claims.claim(
+            out_dir,
+            _sanitize_filename(filename or media.file_name),
+            target,
+            explicit_name=bool(filename),
+        ).name
 
         latest = self._latest_files.get(file_id, file_obj)
         latest_local = latest.get("local") or {}
@@ -1926,7 +1934,6 @@ class TdlibBackend:
                 f"but local file was not found at: {local_path!r}"
             )
 
-        out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         dest_path = _resolve_output_path(out_dir, resolved_filename, overwrite=overwrite)
 

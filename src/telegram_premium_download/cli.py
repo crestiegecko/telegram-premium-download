@@ -36,6 +36,7 @@ from rich.prompt import Prompt
 from rich.table import Table
 
 from . import __version__, backends
+from .backends.destinations import DestinationClaims
 from .config import (
     USER_CONFIG_ENV,
     USER_DATA_DIR,
@@ -85,12 +86,7 @@ _NOISY_BACKEND_LOGGERS: tuple[str, ...] = (
 
 app = typer.Typer(
     name="tgdl",
-    help=(
-        "High-speed Telegram Premium media downloader with dual backends:\n"
-        "  • auto    — Smart backend selection with automatic transient failover\n"
-        "  • tdlib   — Official C++ TDLib (8-conn media_only pool, 16 MiB window)\n"
-        "  • mtproto — Custom pipelined media_only Kurigram + kuricrypt engine"
-    ),
+    help="Fast Telegram Premium downloads. New here? Run `tgdl doctor` to check your setup.",
     rich_markup_mode="rich",
     add_completion=False,
 )
@@ -442,7 +438,7 @@ def _build_media_filter(
             raise typer.BadParameter(f"Invalid --after: {exc}") from exc
     if before is not None:
         try:
-            before_ts = parse_date_timestamp(before)
+            before_ts = parse_date_timestamp(before, end_of_day=True)
         except ValueError as exc:
             raise typer.BadParameter(f"Invalid --before: {exc}") from exc
     if after_ts is not None and before_ts is not None and after_ts > before_ts:
@@ -1143,6 +1139,7 @@ def download(
         nonlocal parsed_targets, is_batch
         active_engines: dict[BackendName, DownloaderBackend] = {}
         engine_lock = asyncio.Lock()
+        claims = DestinationClaims()
 
         async def _get_engine(bname: BackendName) -> DownloaderBackend:
             eng = active_engines.get(bname)
@@ -1153,6 +1150,7 @@ def download(
                 if eng is not None:
                     return eng
                 eng = backends.create_backend(bname, settings)
+                eng.destination_claims = claims
                 try:
                     await eng.start()
                 except BaseException:
@@ -1974,7 +1972,9 @@ def batch(
                 added = store.enqueue_targets(job, raw_targets)
                 console.print(f"[dim]Enqueued {added} new target(s) into job '{job}'.[/dim]")
 
+            claims = DestinationClaims()
             engine = backends.create_backend(selected_backend, settings)
+            engine.destination_claims = claims
             fallback_engine: DownloaderBackend | None = None
             await engine.start()
             try:
@@ -2034,6 +2034,7 @@ def batch(
                             BatchDownloader.__init__, "fallback_backend"
                         ):
                             fallback_engine = backends.create_backend(plan[1], settings)
+                            fallback_engine.destination_claims = claims
                             runner_kwargs["fallback_backend"] = fallback_engine
 
                         runner = BatchDownloader(
@@ -2156,11 +2157,6 @@ def main(argv: list[str] | None = None) -> None:
     """Entry point for `tgdl` / `telegram-premium-download` scripts."""
     if argv is not None:
         app(args=argv, standalone_mode=False)
-        return
-
-    prog = Path(sys.argv[0]).name if sys.argv else ""
-    if prog in {"pytest", "py.test"} or prog.startswith("pytest"):
-        app(args=[], standalone_mode=False)
         return
 
     app()
