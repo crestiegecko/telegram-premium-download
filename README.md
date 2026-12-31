@@ -15,9 +15,10 @@
 
 `tgdl` downloads media from Telegram channels, groups, forum topics and Saved Messages, from the terminal or from Python. Many third-party clients top out at a few MB/s because they use Telegram's regular servers. `tgdl` uses the dedicated media servers, as the official apps do.
 
-<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/crestiegecko/telegram-premium-download/main/docs/assets/benchmark-dark.svg">
   <img src="https://raw.githubusercontent.com/crestiegecko/telegram-premium-download/main/docs/assets/benchmark-light.svg" alt="Average download speed in MB/s: regular data center 5, tgdl with TDLib 11 to 13, tgdl with MTProto 87 to 100 for one file and 101 for six files at once, on a line measured at 111" width="100%">
-</p>
+</picture>
 
 Your speed depends on your connection, account and data center. See the [full results and method](https://github.com/crestiegecko/telegram-premium-download/blob/main/docs/BENCHMARKS.md).
 
