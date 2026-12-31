@@ -58,7 +58,7 @@ from telegram_premium_download.protocol import (
     parse_target,
 )
 
-runner = CliRunner()
+runner = CliRunner(env={"COLUMNS": "120"})
 
 
 # ---------------------------------------------------------------------------
