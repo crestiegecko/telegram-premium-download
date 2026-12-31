@@ -152,7 +152,7 @@ def _parse_backend(name: str | None, settings: Settings) -> BackendName:
 def _parse_auth_backends(name: str | None, settings: Settings) -> list[BackendName]:
     raw = (name or settings.default_backend).strip().lower()
     if raw == "both":
-        return ["tdlib", "mtproto"]
+        return ["mtproto", "tdlib"]
     return [_parse_backend(raw, settings)]
 
 
@@ -710,10 +710,10 @@ def doctor() -> None:
 @app.command()
 def auth(
     backend: str = typer.Option(
-        "tdlib",
+        "both",
         "--backend",
         "-b",
-        help="Backend to authorize: tdlib, mtproto, or both.",
+        help="Engine to sign in to: both, mtproto, or tdlib.",
     ),
     qr: bool = typer.Option(
         False,
@@ -830,7 +830,7 @@ def whoami(
     if not status.authorized:
         console.print(
             f"[yellow]Session is not authorized yet. Run:[/yellow] "
-            f"[cyan]uv run tgdl auth --backend {chosen} --qr[/cyan]"
+            f"[cyan]tgdl auth --backend {chosen} --qr[/cyan]"
         )
 
 

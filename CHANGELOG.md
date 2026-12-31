@@ -10,6 +10,10 @@ First release on PyPI.
 - `--before` with a plain date now includes that whole day.
 - `.env.example` named a setting that didn't exist. The right name is `TG_DEFAULT_BACKEND`.
 
+### Changed
+
+- `tgdl auth` signs in to both engines by default. It used to set up only TDLib, which left new users on the slower engine.
+
 ### Added
 
 - `parse_date_timestamp(..., end_of_day=True)` for inclusive end dates in the SDK.
